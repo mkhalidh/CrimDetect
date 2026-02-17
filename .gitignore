@@ -6,7 +6,6 @@ client/dist/
 client/dist-ssr/
 
 # Environment
-.env
 server/.env
 client/.env.local
 
@@ -28,3 +27,4 @@ Thumbs.db
 # Uploads
 server/src/uploads/*
 !server/src/uploads/.gitkeep
+config.bat
