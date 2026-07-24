@@ -6,12 +6,12 @@
 import { useState, useEffect } from 'react';
 import * as faceapi from 'face-api.js';
 import criminalService from '../services/criminalService';
-import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/card';
+import { Card, CardContent } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { showToast } from '../hooks/useToast';
-import { formatDate, getRiskColor, truncate, getImageUrl } from '../lib/utils';
+import { formatDate, getRiskColor, getImageUrl } from '../lib/utils';
 import {
     Plus,
     Search,
@@ -23,7 +23,6 @@ import {
     Upload,
     User,
     AlertTriangle,
-    Filter,
 } from 'lucide-react';
 
 const crimeTypes = ['Theft', 'Murder', 'Fraud', 'Traffic Violation', 'Assault', 'Robbery', 'Cybercrime', 'Other'];

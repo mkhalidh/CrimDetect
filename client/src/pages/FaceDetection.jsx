@@ -3,7 +3,7 @@
  * Real-time face detection using face-api.js
  */
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import * as faceapi from 'face-api.js';
 import detectionService from '../services/detectionService';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/card';
@@ -414,7 +414,7 @@ export default function FaceDetection() {
                                     <div className="text-center text-white">
                                         <CameraOff className="h-16 w-16 mx-auto mb-4 opacity-50" />
                                         <p className="text-lg">Camera is not active</p>
-                                        <p className="text-sm text-slate-400">Click "Start Camera" to begin detection</p>
+                                        <p className="text-sm text-slate-400">Click &quot;Start Camera&quot; to begin detection</p>
                                     </div>
                                 </div>
                             )}
@@ -525,7 +525,7 @@ export default function FaceDetection() {
                 <CardContent className="pt-6">
                     <h3 className="font-semibold text-blue-900 mb-2">Instructions</h3>
                     <ul className="text-sm text-blue-800 space-y-1">
-                        <li>• Click "Start Camera" to begin real-time face detection</li>
+                        <li>• Click &quot;Start Camera&quot; to begin real-time face detection</li>
                         <li>• The system will automatically scan faces and match against the criminal database</li>
                         <li>• When a match is found (confidence &gt; 60%), an alert will be displayed</li>
                         <li>• All detections are automatically logged for record keeping</li>

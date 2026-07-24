@@ -18,7 +18,6 @@ import {
     Upload,
     Clock,
     CheckCircle,
-    XCircle,
     Loader2,
     Edit,
     Save,
@@ -262,7 +261,7 @@ export default function UserProfile() {
                     {warnings?.warnings && warnings.warnings.length > 0 ? (
                         <div className="relative pl-6 space-y-6">
                             <div className="absolute left-2 top-2 bottom-2 w-0.5 bg-slate-200"></div>
-                            {warnings.warnings.map((warning, index) => (
+                            {warnings.warnings.map((warning) => (
                                 <div key={warning.id} className="relative">
                                     <div className={`absolute -left-6 w-4 h-4 rounded-full border-2 border-white ${warning.level === 'HIGH' ? 'bg-red-500' :
                                             warning.level === 'MEDIUM' ? 'bg-amber-500' : 'bg-green-500'

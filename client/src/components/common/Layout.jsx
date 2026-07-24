@@ -17,7 +17,6 @@ import {
     Menu,
     X,
     Shield,
-    Bell,
 } from 'lucide-react';
 import { Button } from '../ui/button';
 import NotificationCenter from './NotificationCenter';

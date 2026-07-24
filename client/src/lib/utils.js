@@ -150,7 +150,8 @@ export function getImageUrl(url) {
     if (!url) return '/placeholder-avatar.png';
     if (url.startsWith('http')) return url;
     if (url.startsWith('/uploads')) {
-        return `http://localhost:5000${url}`;
+        const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+        return `${apiBase}${url}`;
     }
     return url;
 }

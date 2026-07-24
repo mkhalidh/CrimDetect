@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/card';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
-import { MapContainer, TileLayer, GeoJSON, Tooltip as LeafletTooltip } from 'react-leaflet';
+import { MapContainer, TileLayer, GeoJSON } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import karachiFullDistricts from '../data/karachi_full_districts.json';
 import complaintService from '../services/complaintService';
@@ -194,7 +194,7 @@ export default function AnalyticsDashboard() {
                                     <Legend />
                                     {categories
                                         .filter(cat => selectedCategory === 'All' || cat === selectedCategory)
-                                        .map((cat, index) => (
+                                        .map((cat) => (
                                             <Bar
                                                 key={cat}
                                                 dataKey={cat}

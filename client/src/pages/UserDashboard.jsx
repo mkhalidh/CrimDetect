@@ -10,12 +10,11 @@ import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/card'
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { showToast } from '../hooks/useToast';
-import { formatDateTime, getStatusColor, getClaimStatusColor, getRelativeTime } from '../lib/utils';
+import { getStatusColor, getClaimStatusColor, getRelativeTime } from '../lib/utils';
 import {
     User,
     AlertTriangle,
     FileText,
-    Clock,
     Shield,
     ChevronRight,
     Activity,

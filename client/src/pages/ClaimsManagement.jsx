@@ -5,17 +5,15 @@
 
 import { useState, useEffect } from 'react';
 import criminalService from '../services/criminalService';
-import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/card';
+import { Card, CardContent } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
-import { Input } from '../components/ui/input';
 import { showToast } from '../hooks/useToast';
 import { formatDateTime, getClaimStatusColor, getStatusColor, getImageUrl } from '../lib/utils';
 import {
     FileText,
     CheckCircle,
     XCircle,
-    Search,
     ChevronLeft,
     ChevronRight,
     X,

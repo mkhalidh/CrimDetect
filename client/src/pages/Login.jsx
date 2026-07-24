@@ -136,7 +136,7 @@ export default function Login() {
                             </Button>
 
                             <p className="text-center text-slate-300 text-sm">
-                                Don't have an account?{' '}
+                                Don&apos;t have an account?{' '}
                                 <Link to="/register" className="text-blue-400 hover:text-blue-300 font-medium">
                                     Sign up
                                 </Link>

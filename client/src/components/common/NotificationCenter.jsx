@@ -5,7 +5,7 @@
 
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Bell, Check, Trash2, X, MessageSquare, Shield, AlertTriangle, FileText, Clock } from 'lucide-react';
+import { Bell, X, MessageSquare, Shield, AlertTriangle, FileText, Clock } from 'lucide-react';
 import notificationService from '../../services/notificationService';
 import { formatDateTime } from '../../lib/utils';
 import { Badge } from '../ui/badge';
@@ -17,7 +17,6 @@ export default function NotificationCenter() {
     const [unreadCount, setUnreadCount] = useState(0);
     const [showModal, setShowModal] = useState(false);
     const [selectedNotification, setSelectedNotification] = useState(null);
-    const [loading, setLoading] = useState(false);
 
     useEffect(() => {
         fetchNotifications();

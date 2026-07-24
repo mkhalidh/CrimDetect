@@ -13,7 +13,7 @@ export default function NotFound() {
                 <h1 className="text-9xl font-bold text-slate-200">404</h1>
                 <h2 className="text-2xl font-semibold text-slate-900 mt-4">Page Not Found</h2>
                 <p className="text-slate-500 mt-2 max-w-md mx-auto">
-                    The page you're looking for doesn't exist or has been moved.
+                    The page you&apos;re looking for doesn&apos;t exist or has been moved.
                 </p>
                 <div className="flex items-center justify-center gap-4 mt-8">
                     <Button variant="outline" onClick={() => window.history.back()}>

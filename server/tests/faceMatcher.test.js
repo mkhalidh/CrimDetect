@@ -22,20 +22,20 @@ describe('FaceMatcher Utility', () => {
         it('should find the best match below threshold', () => {
             const descriptor = [0.1, 0.1, 0.1];
             const criminals = [
-                { id: 1, name: 'Match', descriptor: [0.1, 0.1, 0.12] }, // Close
-                { id: 2, name: 'No Match', descriptor: [0.9, 0.9, 0.9] } // Far
+                { id: 1, name: 'Match', face_descriptor: [0.1, 0.1, 0.12] }, // Close
+                { id: 2, name: 'No Match', face_descriptor: [0.9, 0.9, 0.9] } // Far
             ];
 
             const result = faceMatcher.findBestMatch(descriptor, criminals);
             expect(result).not.toBeNull();
-            expect(result.id).toBe(1);
+            expect(result.person.id).toBe(1);
             expect(result.distance).toBeLessThan(0.6);
         });
 
         it('should return null if no match below threshold', () => {
             const descriptor = [0.1, 0.1, 0.1];
             const criminals = [
-                { id: 1, name: 'Far', descriptor: [0.8, 0.8, 0.8] }
+                { id: 1, name: 'Far', face_descriptor: [0.8, 0.8, 0.8] }
             ];
 
             const result = faceMatcher.findBestMatch(descriptor, criminals);

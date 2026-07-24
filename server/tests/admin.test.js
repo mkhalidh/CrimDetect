@@ -7,7 +7,8 @@ jest.mock('../src/middlewares/authMiddleware', () => ({
     authMiddleware: (req, res, next) => {
         req.user = { id: 1, role: 'admin' };
         next();
-    }
+    },
+    optionalAuth: (req, res, next) => next()
 }));
 
 jest.mock('../src/middlewares/roleMiddleware', () => ({
@@ -16,19 +17,21 @@ jest.mock('../src/middlewares/roleMiddleware', () => ({
 
 // Mock db
 jest.mock('../src/config/db', () => ({
-    execute: jest.fn(),
     query: jest.fn()
 }));
 
-// Mock multer to bypass file upload
-jest.mock('../src/config/multer', () => ({
-    upload: {
-        single: () => (req, res, next) => {
-            req.file = { filename: 'test-image.jpg', path: 'uploads/test-image.jpg' };
-            next();
-        }
-    }
-}));
+// Mock multer to avoid writing to disk, while still parsing the multipart
+// body for real so req.body/req.file are populated as they would be in prod
+jest.mock('../src/config/multer', () => {
+    const multer = require('multer');
+    const memoryUpload = multer({ storage: multer.memoryStorage() });
+    return {
+        upload: {
+            single: (fieldName) => memoryUpload.single(fieldName)
+        },
+        getFileUrl: (filename, subDir = 'general') => `/uploads/${subDir}/${filename}`
+    };
+});
 
 // Mock face-api (FaceMatcher) because addCriminal uses it
 jest.mock('../src/utils/faceMatcher', () => ({
@@ -42,15 +45,15 @@ describe('Admin Endpoints', () => {
 
     describe('GET /api/admin/criminals', () => {
         it('should return a list of criminals', async () => {
-            // Mock count query
-            db.execute.mockResolvedValueOnce([[{ count: 1 }]]);
-            // Mock select query
-            db.execute.mockResolvedValueOnce([[{
+            // Mock select query (CriminalRecord.findAll, called first)
+            db.query.mockResolvedValueOnce([{
                 id: 1,
                 person_name: 'John Doe',
                 crime_type: 'Theft',
                 risk_level: 'LOW'
-            }]]);
+            }]);
+            // Mock count query (CriminalRecord.count, called second)
+            db.query.mockResolvedValueOnce([{ total: 1 }]);
 
             const res = await request(app).get('/api/admin/criminals');
 
@@ -64,9 +67,9 @@ describe('Admin Endpoints', () => {
     describe('POST /api/admin/criminal', () => {
         it('should add a criminal record', async () => {
             // Mock insert person
-            db.execute.mockResolvedValueOnce([{ insertId: 10 }]);
+            db.query.mockResolvedValueOnce({ insertId: 10 });
             // Mock insert criminal record
-            db.execute.mockResolvedValueOnce([{ insertId: 20 }]);
+            db.query.mockResolvedValueOnce({ insertId: 20 });
 
             const res = await request(app)
                 .post('/api/admin/criminal')

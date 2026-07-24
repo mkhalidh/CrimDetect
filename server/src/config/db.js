@@ -17,7 +17,9 @@ const pool = mysql.createPool({
     connectionLimit: 10,           // Maximum number of connections in pool
     queueLimit: 0,                 // Unlimited queue
     enableKeepAlive: true,
-    keepAliveInitialDelay: 0
+    keepAliveInitialDelay: 0,
+    // Cloud MySQL providers (TiDB Serverless, Aiven, PlanetScale, etc.) require TLS
+    ssl: process.env.DB_SSL === 'true' ? { minVersion: 'TLSv1.2', rejectUnauthorized: true } : undefined
 });
 
 /**

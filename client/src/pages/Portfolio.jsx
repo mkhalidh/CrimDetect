@@ -1,9 +1,9 @@
-import { Shield, Cpu, Lock, Timer, User, CheckCircle, ArrowRight, Github, Linkedin, Mail, Twitter, ExternalLink, Activity, Target, Camera } from 'lucide-react';
+import { Shield, Cpu, Lock, Timer, CheckCircle, ArrowRight, Github, Linkedin, Mail, Twitter, Activity, Target, Camera } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
 import { Link } from 'react-router-dom';
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 
 export default function Portfolio() {
     // Scroll Reveal Hook Logic
@@ -248,7 +248,7 @@ export default function Portfolio() {
                                     <p>while (requestQueue.length &gt; 0) {'{'}</p>
                                     <p className="ml-4">const worker = getAvailableWorker();</p>
                                     <p className="ml-4">if (!worker) break;</p>
-                                    <p className="ml-4 text-green-400">// Parallel processing starts here</p>
+                                    <p className="ml-4 text-green-400">{'// Parallel processing starts here'}</p>
                                     <p className="ml-4">worker.postMessage(matchRequest);</p>
                                     <p>{'}'}</p>
                                 </div>
