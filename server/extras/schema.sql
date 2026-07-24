@@ -118,8 +118,8 @@ CREATE TABLE IF NOT EXISTS detection_logs (
 -- Insert default admin user
 -- Password: admin123 (bcrypt hashed)
 -- ============================================
-INSERT INTO users (name, email, password, role) VALUES 
-('Admin', 'admin@system.com', '$2a$10$5K8QhQ5.WNqNHPLCx5M7R.KjZ9kL5xqGq6l2T5cXZxv6JqZ.Qz/Gy', 'admin')
+INSERT INTO users (name, email, password, role) VALUES
+('Admin', 'admin@system.com', '$2a$10$.kdBn5q5rK2gYT62FY7.2.2qdIi4zQJbhRFt4DVa9ZoO11Ljt7LL6', 'admin')
 ON DUPLICATE KEY UPDATE name = name;
 
 -- ============================================
