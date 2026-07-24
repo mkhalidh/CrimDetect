@@ -30,7 +30,11 @@ const pool = mysql.createPool({
  */
 const query = async (sql, params = []) => {
     try {
-        const [results] = await pool.execute(sql, params);
+        // pool.query() (text protocol, client-side value substitution) instead of
+        // pool.execute() (binary prepared statements) - MySQL/TiDB reject bound
+        // placeholders inside LIMIT/OFFSET clauses ("Incorrect arguments to LIMIT"),
+        // which several models here rely on for pagination.
+        const [results] = await pool.query(sql, params);
         return results;
     } catch (error) {
         console.error('Database Query Error:', error.message);
