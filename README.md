@@ -1,161 +1,187 @@
 # CrimDetect — Criminal Face Detection & Monitoring System
 
-Full-stack system for face-recognition-based criminal identification, complaint
-tracking, and area-based crime analytics. Built as a portfolio/demo project.
+A full-stack system that identifies flagged individuals from a live webcam
+feed using in-browser face recognition, backed by an admin panel for
+managing criminal records and a public complaint-reporting workflow with
+area-based crime analytics.
 
-**Live demo:** https://client-seven-delta-36.vercel.app
-Login: `admin@system.com` / `admin123` (seeded admin account)
+**🔗 Live demo:** https://client-seven-delta-36.vercel.app
+**Admin login:** `admin@system.com` / `admin123`
+
+> The backend runs on a free instance, so the very first request after a
+> period of inactivity can take 30-60 seconds to wake up — if the demo seems
+> slow to load at first, give it a moment and it'll be fast after that.
+
+## Why this project
+
+Community policing and neighborhood watch efforts often lack a lightweight,
+searchable way to cross-reference a face against known records or to track
+recurring incidents by area. CrimDetect explores that problem end-to-end: a
+browser can run face detection and matching entirely client-side (no image
+ever needs to leave the device to run recognition), while the backend
+handles record-keeping, a rules-based escalation system (repeated violations
+→ warnings → criminal classification), a claims/appeals process for
+disputing a flagged status, and a public complaint system with a live crime
+heatmap.
+
+## Architecture
+
+![Architecture diagram](image.png)
+
+The React frontend talks to an Express API, which reads/writes MySQL and
+delegates CPU-heavy face-matching work to a pool of Node worker threads so
+it doesn't block the main event loop while comparing face descriptors
+against the criminal database.
+
+## Features
+
+**Admin panel**
+- JWT-authenticated admin accounts
+- Full CRUD on criminal records, with face image upload
+- Claims review workflow (approve/reject appeals from flagged users)
+- Dashboard with live stats and charts (risk breakdown, detection timeline)
+
+**User panel**
+- Registration/login, profile with current status (Normal / Under
+  Observation / Criminal)
+- Warning history timeline
+- Claim submission (appeal a flagged status, with proof upload)
+- Public complaint submission with geolocation, and a personal complaint
+  history
+
+**Face detection**
+- Real-time webcam-based face detection, running entirely in the browser
+- 128-dimension face descriptor extraction and matching
+- Euclidean-distance comparison against the criminal database (match
+  threshold < 0.6)
+- Confidence-scored match alerts, with every detection logged server-side
+
+**Crime analytics**
+- Public complaint submissions aggregated by area/category
+- Interactive heatmap of complaint density across Karachi's administrative
+  areas (GeoJSON boundary matching)
+
+## Models used
+
+Face detection and recognition run client-side via
+[face-api.js](https://github.com/justadudewhohacks/face-api.js), a TensorFlow.js
+wrapper around three pretrained models:
+- **SSD MobileNet v1** — face detection (locating faces in the video frame)
+- **68-point Face Landmark model** — facial landmark alignment
+- **Face Recognition model** — generates the 128-D descriptor used for
+  matching against stored criminal records
 
 ## Tech stack
 
-| Layer | Stack |
+| Layer | Technology |
 |---|---|
-| Frontend | React 18 + Vite, Tailwind CSS, Radix UI, face-api.js (in-browser face detection), Leaflet (crime maps), Recharts |
-| Backend | Node.js + Express, `worker_threads` for parallel face-matching, multer for image uploads, JWT auth |
-| Database | MySQL-compatible (TiDB Serverless in production) |
+| Frontend | React 18, Vite, Tailwind CSS, shadcn/ui (Radix primitives), face-api.js, Leaflet, Recharts |
+| Backend | Node.js, Express, JWT auth, Multer (uploads), Worker Threads (parallel face matching) |
+| Database | MySQL (MySQL-wire-compatible TiDB Serverless in production) |
+| CI/CD | GitHub Actions (lint, build, test on every push/PR; automated deploy to Vercel on merge to `main`) |
 
-## Where it's deployed (and why)
+## Where it's deployed
 
-| Piece | Host | Why here |
-|---|---|---|
-| `client/` | **Vercel** | Static Vite build, trivial to host, free Hobby tier |
-| `server/` | **Render** (free Web Service) | Needs a persistent Node process — `worker_threads` and multer's disk-based uploads don't work on Vercel's serverless functions (ephemeral filesystem, no long-lived processes) |
-| Database | **TiDB Serverless** | Free forever, MySQL wire-compatible, so `mysql2`/existing SQL needed zero rewriting |
+| Piece | Host |
+|---|---|
+| Frontend | [Vercel](https://vercel.com) |
+| Backend API | [Render](https://render.com) |
+| Database | [TiDB Serverless](https://www.pingcap.com/tidb-serverless/) |
 
-Repo layout: `client/` (frontend), `server/` (backend), `server/extras/*.sql`
-(schema), `.github/workflows/` (CI/CD), `render.yaml` (Render blueprint),
-`DEPLOYMENT.md` (first-time setup walkthrough with account creation steps).
+Every push to `main` automatically re-runs the test suite, rebuilds the
+frontend, and redeploys both services — see `DEPLOYMENT.md` for the full
+setup/redeploy process.
 
-## Local development
+## Business rules
+
+```
+Warning level:      1-2 violations → LOW
+                     3-4 violations → MEDIUM
+                     5+ violations  → HIGH
+
+Criminal status:     violation_count >= 5 AND warnings ignored → CRIMINAL
+                      3+ violations (not yet criminal)          → UNDER_OBSERVATION
+
+Claim approval:      approved claim → status reset to NORMAL, violation_count → 0
+
+Risk score (0-100):  10 pts per violation (capped at 40)
+                    + 15 pts per HIGH-risk record
+                    + 5 pts per unacknowledged warning
+                    → CRITICAL (70+) / HIGH (50+) / MEDIUM (30+) / LOW
+```
+
+## Security
+
+- bcrypt password hashing
+- JWT-protected routes with role-based access (admin vs. user)
+- express-validator input validation on all mutating endpoints
+- File-type/size-restricted uploads
+- CORS locked to the deployed frontend origin
+
+## API reference
+
+**Auth** — `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
+
+**Admin** — `POST /api/admin/criminal`, `GET /api/admin/criminals`, `PUT /api/admin/criminal/:id`, `DELETE /api/admin/criminal/:id`, `GET /api/admin/claims`, `PUT /api/admin/claim/:id/verify`, `GET /api/admin/dashboard`
+
+**User** — `GET /api/user/profile`, `GET /api/user/warnings`, `POST /api/user/claim`, `GET /api/user/status`
+
+**Detection** — `POST /api/detect/face`, `GET /api/detect/criminals`, `POST /api/detect/log`
+
+**Complaints** — `POST /api/complaints/user/complaint`, `GET /api/complaints/complaints` (role-filtered: admin sees all, user sees their own), `PUT /api/complaints/admin/complaint/:id/verify` (admin), `GET /api/complaints/stats/area-category` (heatmap data)
+
+## Running it locally
+
+**Prerequisites:** Node.js ≥ 18, MySQL ≥ 8.0
 
 ```bash
-# Backend
+# 1. Database - create it and load the schema
+mysql -u root -p -e "CREATE DATABASE criminal_detection_db;"
+mysql -u root -p criminal_detection_db < server/extras/schema.sql
+mysql -u root -p criminal_detection_db < server/extras/complaints_schema.sql
+mysql -u root -p criminal_detection_db < server/extras/Notification.sql
+
+# 2. Backend
 cd server
 npm install
-cp .env.example .env   # fill in local MySQL creds
+cp .env.example .env   # fill in your local MySQL credentials
 npm run dev             # http://localhost:5000
 
-# Frontend (separate terminal)
+# 3. Frontend (separate terminal)
 cd client
 npm install
-npm run dev              # http://localhost:5173, proxies /api to :5000
+npm run dev              # http://localhost:5173
 ```
 
-Requires a local MySQL 8+ database named `criminal_detection_db` — run the
-three files in `server/extras/` (`schema.sql`, `complaints_schema.sql`,
-`Notification.sql`) against it first. Face-api.js model weights are already
-committed under `client/public/models/`.
+Face-api.js's model weight files are already included under
+`client/public/models/`, so no separate download is needed.
 
-## CI/CD
+Default seeded login once the schema is loaded: `admin@system.com` / `admin123`.
 
-- **`.github/workflows/ci.yml`** — runs on every push/PR to `main`: lints +
-  builds `client/`, runs `server/`'s Jest suite (all mocked, no live DB
-  needed).
-- **`.github/workflows/deploy.yml`** — on push to `main`, builds and deploys
-  `client/` to Vercel via the CLI. Requires repo secrets `VERCEL_TOKEN`,
-  `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` (Settings → Secrets and variables →
-  Actions). **Check whether these are actually set** — if not, this workflow
-  will fail and deploys need to go out manually via the CLI steps below.
-- **Backend** redeploys automatically on push to `main` via Render's native
-  GitHub integration — no Action needed for that side.
+## Project structure
 
----
-
-## Redeploying — instructions for whoever (human or AI) picks this up next
-
-### If you just changed backend code (`server/`)
-
-Nothing special — `git push origin main`. Render is connected to this repo
-and redeploys `server/` automatically. Confirm it worked:
-
-```bash
-curl https://crimdetect.onrender.com/api/health
-# expect: {"success":true,"message":"Server is running",...}
+```
+CrimDetect/
+├── client/                # React frontend
+│   ├── public/models/     # face-api.js model weights
+│   └── src/
+│       ├── components/    # Reusable UI + layout components
+│       ├── pages/         # Route-level pages
+│       ├── services/      # API client modules
+│       └── lib/           # Shared utilities
+├── server/                # Express backend
+│   ├── extras/            # SQL schema files
+│   └── src/
+│       ├── controllers/   # Route handlers
+│       ├── models/        # DB access layer
+│       ├── middlewares/   # Auth, error handling
+│       ├── utils/         # Face matching, rule engine, geo utils
+│       └── workers/       # Worker-thread pool for face matching
+├── render.yaml             # Render deployment blueprint
+├── DEPLOYMENT.md            # Deployment/redeploy guide
+└── .github/workflows/       # CI/CD pipelines
 ```
 
-Render's free tier spins the instance down after ~15 min idle; the first
-request after that takes 30-60s to wake up. That's expected, not broken.
+## License
 
-### If you just changed frontend code (`client/`)
-
-1. If the `VERCEL_TOKEN`/`VERCEL_ORG_ID`/`VERCEL_PROJECT_ID` GitHub secrets are
-   set: just `git push origin main` — `deploy.yml` handles the rest.
-2. If not (or you need to deploy right now without waiting on Actions), run
-   this from `client/`:
-   ```bash
-   npx vercel pull --yes --environment=production --token=<VERCEL_TOKEN>
-   npx vercel build --prod --token=<VERCEL_TOKEN>
-   npx vercel deploy --prebuilt --prod --token=<VERCEL_TOKEN>
-   ```
-   This deploys to the existing linked project (`khalids-projects-fe7159e3/client`,
-   project ID `prj_DHWSLfSqOuMMG7Nr6Dzu3ngh8Vkd`) and aliases it to the stable
-   production URL above — it does not create a new URL each time.
-
-### If you need to change backend environment variables
-
-Render dashboard → the web service → **Environment** tab. Current required
-vars: `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_SSL=true`,
-`JWT_SECRET`, `CORS_ORIGIN` (must exactly match the live Vercel URL above, or
-the browser will get CORS errors), `MAX_FILE_SIZE`. Full reference in
-`server/.env.example`.
-
-### If you need to change frontend environment variables
-
-Only one: `VITE_API_URL` (points at the Render backend). Set it via:
-
-```bash
-npx vercel env add VITE_API_URL production --no-sensitive --value "https://crimdetect.onrender.com" --yes --token=<VERCEL_TOKEN>
-```
-
-**Must use `--no-sensitive`.** Vercel's default for CLI-added env vars is
-"sensitive" type, which is encrypted and **not exposed to local `vercel
-build`** — only to Vercel's own remote build infra. Adding it sensitive was
-the exact bug that caused a silent `/api` (relative, wrong) baseURL to get
-baked into the bundle the first time this was deployed. If you ever see API
-calls going to the Vercel domain instead of Render (usually shows up as a 405
-on POST requests, since the SPA rewrite in `vercel.json` catches the
-misrouted request), this is the first thing to check — re-add the var with
-`--no-sensitive` and rebuild.
-
-### If you need to reset/reseed the database
-
-Connect using the credentials in Render's env vars (TiDB Serverless, SSL
-required). Fastest way if you have Node + `mysql2` locally (e.g. from
-`server/`):
-
-```js
-const mysql = require('mysql2/promise');
-const conn = await mysql.createConnection({
-  host: '<DB_HOST>', port: 4000, user: '<DB_USER>', password: '<DB_PASSWORD>',
-  database: '<DB_NAME>', ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: true }
-});
-```
-
-Run the three files in `server/extras/` in order: `schema.sql`,
-`complaints_schema.sql`, `Notification.sql`.
-
-**If instead using TiDB Cloud's web SQL Editor**: it only executes the single
-statement your cursor is on, not the whole pasted script, and a `USE`
-statement inside the pasted SQL doesn't reliably persist across statements —
-run `CREATE DATABASE IF NOT EXISTS ...` alone first, confirm it via the
-sidebar's database list, select it as the active schema in the editor's UI,
-*then* select-all (Ctrl+A) before running the rest so every statement in the
-block actually executes, not just the last one.
-
-### Known non-obvious bugs already fixed (don't reintroduce these)
-
-- **`server/src/config/db.js`** uses `pool.query()`, not `pool.execute()`.
-  MySQL/TiDB reject `?` placeholders inside `LIMIT`/`OFFSET` clauses under the
-  binary prepared-statement protocol (`execute()`), which most paginated list
-  endpoints rely on — this surfaced as 500s with `"Incorrect arguments to
-  LIMIT"` on `/api/admin/dashboard`, `/api/notifications`, etc. `query()` uses
-  the text protocol instead, which handles this fine.
-- **`server/extras/schema.sql`**'s seeded admin password hash must actually be
-  `bcrypt.hashSync('admin123', 10)` — a placeholder/fake-looking hash was
-  committed originally and silently made login impossible with no server
-  error (just "Invalid email or password").
-- `client/vercel.json` has a catch-all SPA rewrite (`/(.*) → /index.html`) for
-  React Router. If API calls ever end up hitting the Vercel domain instead of
-  Render (see the `VITE_API_URL` note above), they get caught by this rewrite
-  and fail with a 405 on any non-GET method — that symptom means "wrong API
-  base URL," not "rewrite is broken."
+ISC
